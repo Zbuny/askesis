@@ -541,6 +541,7 @@ const THEME_OPTIONS = [
   { value: 'dark', label: 'Современная, тёмная', hint: 'Основная тема: графит и золото' },
   { value: 'light', label: 'Современная, светлая', hint: 'Та же тема для яркого света' },
   { value: 'cyber', label: 'Киберпанк', hint: 'Чёрный, янтарный неон, HUD' },
+  { value: 'mono', label: 'Монохром', hint: 'Графит, серебро, статуя' },
 ]
 
 function ThemePicker() {

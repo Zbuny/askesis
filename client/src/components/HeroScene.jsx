@@ -63,7 +63,11 @@ export default function HeroScene() {
         <span>Askesis</span>
       </div>
       <div className="hero-scene__layer hero-scene__athlete" style={{ '--depth': 0.14 }}>
-        <img src="/hero-athlete.webp" alt="" width="1717" height="916" decoding="async" fetchPriority="high" />
+        <img className="hero-scene__photo" src="/hero-athlete.webp" alt="" width="1717" height="916" decoding="async" fetchPriority="high" />
+        {/* Тема «Монохром»: вместо фото низкополигональная статуя (рендер
+            модели персонажа, scripts/blender/statue.py). В остальных темах
+            картинка скрыта и благодаря loading="lazy" не загружается. */}
+        <img className="hero-scene__statue" src="/statue/torso.webp" alt="" width="840" height="1050" decoding="async" loading="lazy" />
       </div>
       <div className="hero-scene__layer hero-scene__rocks" style={{ '--depth': -0.12 }}>
         <svg viewBox="0 0 1440 220" preserveAspectRatio="none">

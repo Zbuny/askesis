@@ -9,6 +9,8 @@ import './index.css'
 import './styles/pentelikon.css'
 // Тема «Киберпанк» — поверх основной, включается data-theme="cyber".
 import './styles/theme-cyber.css'
+// Тема «Монохром» — графит, серебро, статуя; включается data-theme="mono".
+import './styles/theme-mono.css'
 // Вход и регистрация: после темы, чтобы поля-линии перекрыли её общие поля ввода.
 import './styles/auth.css'
 // Ради побочного эффекта: ловит beforeinstallprompt до первого рендера.

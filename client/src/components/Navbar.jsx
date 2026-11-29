@@ -23,7 +23,7 @@ function MoonIcon() {
 
 export default function Navbar() {
   const { user, isAdmin, logout } = useAuth()
-  const { theme, toggleTheme } = useTheme()
+  const { theme, toggleTheme, standalone } = useTheme()
   const [open, setOpen] = useState(false)
 
   function closeMenu() {
@@ -39,9 +39,9 @@ export default function Navbar() {
           <span className="brand-word">Askesis</span>
         </Link>
         <div className="navbar__bar-actions">
-          {/* Киберпанк бывает только тёмным, и выключают его в профиле:
-              случайное касание кнопки в шапке не должно сбрасывать тему. */}
-          {theme !== 'cyber' && (
+          {/* Киберпанк и монохром бывают только тёмными, и выключают их в
+              профиле: случайное касание кнопки в шапке не должно сбрасывать тему. */}
+          {!standalone && (
             <button
               type="button"
               className="navbar__theme-toggle"

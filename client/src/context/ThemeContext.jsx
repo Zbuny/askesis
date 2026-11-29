@@ -4,18 +4,24 @@ const ThemeContext = createContext(null)
 const STORAGE_KEY = 'askesis:theme'
 
 // Оформления приложения. Основное — современное, в тёмной или светлой
-// схеме; «Киберпанк» — отдельная тема, только тёмная. Значение одно на
-// <html data-theme>: правила светлой схемы в index.css смотрят на 'light',
-// всё остальное наследует тёмную основу, а киберпанк добавляет поверх свою.
-const THEMES = ['dark', 'light', 'cyber']
+// схеме; «Киберпанк» и «Монохром» — отдельные темы, только тёмные. Значение
+// одно на <html data-theme>: правила светлой схемы в index.css смотрят на
+// 'light', всё остальное наследует тёмную основу, а отдельные темы
+// добавляют поверх свою.
+const THEMES = ['dark', 'light', 'cyber', 'mono']
 
-const THEME_COLOR = { dark: '#08080a', light: '#f5f4f0', cyber: '#050505' }
+// Темы, которые включают и выключают в профиле: кнопка схемы в шапке
+// их не трогает.
+const STANDALONE_THEMES = ['cyber', 'mono']
 
-// Шрифты киберпанка нужны только ему: грузим их, когда тему включили,
-// а не на каждом первом визите.
-const CYBER_FONTS_ID = 'askesis-cyber-fonts'
-const CYBER_FONTS_HREF =
-  'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap'
+const THEME_COLOR = { dark: '#08080a', light: '#f5f4f0', cyber: '#050505', mono: '#09090a' }
+
+// Шрифты отдельных тем нужны только им: грузим, когда тему включили,
+// а не на каждом первом визите. Тот же список повторён в index.html.
+const THEME_FONTS = {
+  cyber: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap',
+  mono: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Manrope:wght@300;400;500;600&display=swap',
+}
 
 function getInitialTheme() {
   let stored = null
@@ -30,12 +36,14 @@ function getInitialTheme() {
   return prefersLight ? 'light' : 'dark'
 }
 
-function ensureCyberFonts() {
-  if (typeof document === 'undefined' || document.getElementById(CYBER_FONTS_ID)) return
+function ensureThemeFonts(theme) {
+  const href = THEME_FONTS[theme]
+  const id = `askesis-${theme}-fonts`
+  if (!href || typeof document === 'undefined' || document.getElementById(id)) return
   const link = document.createElement('link')
-  link.id = CYBER_FONTS_ID
+  link.id = id
   link.rel = 'stylesheet'
-  link.href = CYBER_FONTS_HREF
+  link.href = href
   document.head.appendChild(link)
 }
 
@@ -44,7 +52,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    if (theme === 'cyber') ensureCyberFonts()
+    ensureThemeFonts(theme)
     // Цвет строки состояния у установленного приложения — по выбранной теме,
     // а не по системной: иначе светлая тема получает чёрную полосу сверху.
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
@@ -61,15 +69,15 @@ export function ThemeProvider({ children }) {
     if (THEMES.includes(next)) setThemeState(next)
   }, [])
 
-  // Кнопка в шапке переключает только схему современной темы. Киберпанк
-  // включают и выключают в профиле, поэтому из него кнопка ведёт в светлую,
-  // как из тёмной.
+  // Кнопка в шапке переключает только схему современной темы. Отдельные
+  // темы включают и выключают в профиле, поэтому из них кнопка ведёт в
+  // светлую, как из тёмной.
   const toggleTheme = useCallback(() => {
     setThemeState((current) => (current === 'light' ? 'dark' : 'light'))
   }, [])
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, standalone: STANDALONE_THEMES.includes(theme) }}>
       {children}
     </ThemeContext.Provider>
   )

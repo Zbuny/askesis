@@ -45,16 +45,21 @@
       (function () {
         try {
           var stored = localStorage.getItem('askesis:theme')
-          var theme = stored === 'light' || stored === 'dark' || stored === 'cyber'
+          var theme = stored === 'light' || stored === 'dark' || stored === 'cyber' || stored === 'mono'
             ? stored
             : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
           document.documentElement.dataset.theme = theme
-          // Шрифты киберпанка — до первой отрисовки, чтобы не мигали.
-          if (theme === 'cyber') {
+          // Шрифты отдельных тем — до первой отрисовки, чтобы не мигали.
+          // Тот же список в ThemeContext.jsx (THEME_FONTS).
+          var fonts = {
+            cyber: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap',
+            mono: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Manrope:wght@300;400;500;600&display=swap'
+          }
+          if (fonts[theme]) {
             var link = document.createElement('link')
-            link.id = 'askesis-cyber-fonts'
+            link.id = 'askesis-' + theme + '-fonts'
             link.rel = 'stylesheet'
-            link.href = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap'
+            link.href = fonts[theme]
             document.head.appendChild(link)
           }
         } catch (e) {

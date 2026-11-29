@@ -14,6 +14,13 @@ const STONE = [
   [232, 220, 196],
 ]
 const CHAMPAGNE = [205, 184, 145]
+// Монохром: тот же камень без тёплого оттенка, графит и серебро.
+const SILVER = [
+  [16, 16, 18],
+  [54, 54, 58],
+  [132, 133, 138],
+  [236, 236, 238],
+]
 
 // Киберпанк: фон и четыре ступени янтаря. Ступени выбираются с упорядоченным
 // растром (Байер 4×4), поэтому капли выглядят как на старом экране.
@@ -66,10 +73,12 @@ function mix(a, b, t) {
   return a + (b - a) * t
 }
 
-// Заливает RGBA-буфер w×h. mode: 'stone' (Пентеликон) или 'amber' (Киберпанк).
+// Заливает RGBA-буфер w×h. mode: 'stone' (Пентеликон), 'silver' (Монохром)
+// или 'amber' (Киберпанк).
 export function shadeBlobs(data, w, h, pts, mode = 'stone') {
   const unit = Math.min(w, h * 1.4)
   const amber = mode === 'amber'
+  const stone = mode === 'silver' ? SILVER : STONE
   let k = 0
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++, k += 4) {
@@ -112,13 +121,13 @@ export function shadeBlobs(data, w, h, pts, mode = 'stone') {
       }
 
       const t = Math.min(1, diff * 1.1)
-      const lo = t < 0.5 ? STONE[0] : STONE[1]
-      const hi = t < 0.5 ? STONE[1] : STONE[2]
+      const lo = t < 0.5 ? stone[0] : stone[1]
+      const hi = t < 0.5 ? stone[1] : stone[2]
       const tt = t < 0.5 ? t * 2 : t * 2 - 1
       // Тонкая тёплая кромка по контуру.
       const rim = Math.max(0, 1 - Math.abs(f - 1.03) / 0.08) * 0.28
       for (let c = 0; c < 3; c++) {
-        const base = mix(mix(lo[c], hi[c], tt), STONE[3][c], spec)
+        const base = mix(mix(lo[c], hi[c], tt), stone[3][c], spec)
         data[k + c] = mix(base, CHAMPAGNE[c], rim)
       }
       data[k + 3] = edge * 255

@@ -25,7 +25,7 @@ export default function AuthScene() {
     const media = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null
     let reduced = Boolean(media?.matches)
     const step = cyber ? 6 : 4
-    const mode = cyber ? 'amber' : 'stone'
+    const mode = cyber ? 'amber' : theme === 'mono' ? 'silver' : 'stone'
     const blobs = makeBlobs(Math.random() * 100)
     const start = performance.now()
     let w = 0
@@ -114,7 +114,7 @@ export default function AuthScene() {
       root.removeEventListener('pointermove', onPointerMove)
       root.removeEventListener('pointerleave', onPointerLeave)
     }
-  }, [cyber])
+  }, [cyber, theme])
 
   return <canvas ref={canvasRef} className="auth__scene" aria-hidden="true" />
 }
