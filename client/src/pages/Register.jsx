@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
-import BrandMark from '../components/BrandMark.jsx'
+import AuthShell, { AuthField, PasswordField } from '../components/AuthShell.jsx'
 import { useAsyncAction } from '../hooks/useAsyncAction.js'
 
 export default function Register() {
@@ -77,64 +77,51 @@ export default function Register() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <div className="auth-card__inner">
-          <div className="auth-card__mark" aria-hidden="true">
-            <BrandMark variant="full" />
-            <span className="brand-word">Askesis</span>
-          </div>
+    <AuthShell
+      mode="register"
+      kicker="ἄσκησις · начало пути"
+      title="Регистрация"
+      subtitle="Минута, и ты внутри системы."
+      motto="«Начни с малого»"
+      cameFrom={cameFrom}
+    >
+      <form onSubmit={handleSubmit}>
+        <AuthField label="Имя" name="name" autoComplete="given-name" placeholder="Как к тебе обращаться" value={name} onChange={(e) => setName(e.target.value)} required />
+        <AuthField label="Email" type="email" name="email" autoComplete="email" placeholder="you@mail.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        {/* Firebase не примет пароль короче шести символов — говорим об этом
+            до отправки, а не ошибкой после. */}
+        <PasswordField label="Пароль · не короче 6 символов" name="new-password" autoComplete="new-password" minLength={6} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <label className="consent">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => {
+              setConsent(e.target.checked)
+              // Иначе упрёк «отметьте согласие» висит уже после того,
+              // как человек его отметил.
+              if (e.target.checked) setError(null)
+            }}
+            required
+          />
+          <span>Я согласен на обработку персональных данных</span>
+        </label>
 
-          <span className="eyebrow">Askesis · Регистрация</span>
-          <h1>Создать аккаунт</h1>
-          <p className="auth-card__subtitle">Минута — и ты внутри системы.</p>
+        {error && <p className="auth__error" role="alert">{error}</p>}
 
-          <form onSubmit={handleSubmit}>
-            <label className="field">
-              <span>Имя</span>
-              <input autoComplete="given-name" placeholder="Как к тебе обращаться" value={name} onChange={(e) => setName(e.target.value)} required />
-            </label>
-            <label className="field">
-              <span>Email</span>
-              <input type="email" autoComplete="email" placeholder="you@mail.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
-            </label>
-            {/* Firebase не примет пароль короче шести символов — говорим об этом
-                до отправки, а не ошибкой после. */}
-            <label className="field">
-              <span>Пароль · не короче 6 символов</span>
-              <input type="password" autoComplete="new-password" minLength={6} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
-            </label>
-            <label className="consent">
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => {
-                  setConsent(e.target.checked)
-                  // Иначе упрёк «отметьте согласие» висит уже после того,
-                  // как человек его отметил.
-                  if (e.target.checked) setError(null)
-                }}
-                required
-              />
-              <span>Я согласен на обработку персональных данных</span>
-            </label>
+        <button type="submit" className="button button--block auth__submit" disabled={submitting}>
+          {submitting ? 'Создаём...' : 'Создать аккаунт'}
+        </button>
+      </form>
 
-            <button type="submit" className="button button--block auth-card__submit" disabled={submitting}>
-              {submitting ? 'Создаём...' : 'Создать аккаунт'}
-            </button>
-          </form>
+      <p className="auth__or">или</p>
 
-          <div className="auth-card__divider"><span>или</span></div>
+      <button type="button" className="button button--secondary button--block" onClick={handleGoogle} disabled={submitting}>
+        Войти через Google
+      </button>
 
-          <button type="button" className="button button--secondary button--block auth-card__google" onClick={handleGoogle} disabled={submitting}>
-            Войти через Google
-          </button>
-
-          {error && <p className="error">{error}</p>}
-
-          <p className="auth-card__footer">Уже есть аккаунт? <Link to="/login" state={cameFrom ? { from: cameFrom } : undefined}>Войти</Link></p>
-        </div>
-      </div>
-    </div>
+      <p className="auth__links auth__links--end">
+        <Link to="/login" state={cameFrom ? { from: cameFrom } : undefined} className="auth__link">Уже есть аккаунт</Link>
+      </p>
+    </AuthShell>
   )
 }
