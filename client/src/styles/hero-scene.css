@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Сцена героя лендинга (components/HeroScene.jsx).
+
+   Слои сзади вперёд: свет и косой луч → «Askesis» → атлет → глыбы.
+   Каждый слой сдвигается на --scene-y × --depth пикселей: положительная
+   глубина отстаёт от страницы (дальний план), отрицательная обгоняет её
+   (передний). Затемнение .hero__overlay лежит поверх сцены, текст — поверх
+   всего. Полоса всегда тёмная, как и прежний hero--photo.
+   ========================================================================== */
+
+.hero--scene {
+  background: #050506;
+  min-height: min(760px, 100svh);
+  isolation: isolate;
+}
+
+.hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --scene-k: 1;
+}
+
+.hero-scene__layer {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, calc(var(--scene-y, 0) * var(--depth, 0) * var(--scene-k) * 1px), 0);
+  will-change: transform;
+}
+
+/* Свет над головой атлета и косой луч под углом глыбы из логотипа. */
+.hero-scene__sky {
+  inset: -10% 0 -40%;
+  background:
+    radial-gradient(30% 40% at 70% 24%, rgba(205, 184, 145, 0.2), transparent 70%),
+    radial-gradient(60% 50% at 80% 10%, rgba(232, 224, 206, 0.06), transparent 70%),
+    linear-gradient(112deg, transparent 50%, rgba(205, 184, 145, 0.07) 58%, transparent 66%),
+    linear-gradient(112deg, transparent 69%, rgba(205, 184, 145, 0.05) 70.5%, transparent 72%);
+}
+
+/* Крупное слово стоит за атлетом: буквы уходят за голову и плечи. */
+.hero-scene__word {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding-right: 4vw;
+}
+
+.hero-scene__word span {
+  margin-top: clamp(5rem, 9vw, 8rem);
+  font-family: var(--font-brand);
+  font-size: clamp(5.5rem, 12.5vw, 13rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(180deg, #f3e7c9 0%, var(--champagne, #cdb891) 46%, #7d6640 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: scene-word-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.hero-scene__athlete img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 85% center;
+  /* Низ вырезки растворяется в глыбах. */
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 98%);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 98%);
+  animation: scene-athlete-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Глыбы: под линией камней сплошная заливка, чтобы при обгоне снизу не
+   открывалась щель. */
+.hero-scene__rocks {
+  inset: auto 0 -120px;
+  height: calc(clamp(70px, 12vw, 180px) + 120px);
+  background: linear-gradient(180deg, transparent calc(100% - 121px), #100f0d calc(100% - 121px));
+}
+
+.hero-scene__rocks svg {
+  display: block;
+  width: 100%;
+  height: calc(100% - 120px);
+}
+
+.hero-scene__rock {
+  fill: #100f0d;
+}
+
+.hero-scene__rock--far {
+  fill: #0b0a09;
+}
+
+.hero-scene__edge {
+  fill: none;
+  stroke: var(--champagne, #cdb891);
+  stroke-width: 1.2;
+  stroke-opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+
+:root[data-theme='cyber'] .hero-scene__word span {
+  background-image: linear-gradient(180deg, #ffe3a1 0%, var(--gold) 50%, #8a5a06 100%);
+}
+
+:root[data-theme='cyber'] .hero-scene__edge {
+  stroke: var(--gold);
+}
+
+@keyframes scene-word-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28%, 0);
+    letter-spacing: 0.12em;
+  }
+}
+
+@keyframes scene-athlete-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+/* Телефон: слово над головой во всю ширину, текст начинается под ним;
+   затемнение мягче сверху, чтобы слово не тонуло. Глубина меньше. */
+@media (max-width: 640px) {
+  .hero.hero--scene {
+    padding-top: calc(30vw + 4.5rem);
+  }
+
+  .hero-scene {
+    --scene-k: 0.6;
+  }
+
+  .hero-scene__word {
+    justify-content: center;
+    padding-right: 0;
+  }
+
+  .hero-scene__word span {
+    margin-top: 3rem;
+    font-size: 30vw;
+  }
+
+  .hero-scene__athlete img {
+    object-position: 70% center;
+  }
+
+  .hero--scene .hero__overlay {
+    background: linear-gradient(180deg, rgba(8, 8, 10, 0.1) 0%, rgba(8, 8, 10, 0.5) 32%, rgba(8, 8, 10, 0.92) 60%, var(--bg) 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scene__layer {
+    transform: none;
+    will-change: auto;
+  }
+
+  .hero-scene__word span,
+  .hero-scene__athlete img {
+    animation: none;
+  }
+}

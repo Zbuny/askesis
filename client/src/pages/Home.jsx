@@ -1,7 +1,8 @@
 import { Link, Navigate } from 'react-router-dom'
 import { hadSession, useAuth } from '../context/AuthContext.jsx'
 import TiltCard from '../components/TiltCard.jsx'
-import BrandMark from '../components/BrandMark.jsx'
+import HeroScene from '../components/HeroScene.jsx'
+import '../styles/hero-scene.css'
 import ProgressChart from '../components/ProgressChart.jsx'
 import InstallApp from '../components/InstallApp.jsx'
 
@@ -236,10 +237,10 @@ export default function Home() {
 
   return (
     <>
-      <section className="hero hero--photo">
+      <section className="hero hero--photo hero--scene">
+        <HeroScene />
         <div className="hero__overlay" />
         <div className="hero__content">
-          <BrandMark variant="full" className="hero__mark" />
           <span className="eyebrow">Askesis · Дневник тренировок</span>
           <h1>Знай, какой вес<br />брать сегодня.</h1>
           <p>
