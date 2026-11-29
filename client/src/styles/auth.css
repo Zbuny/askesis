@@ -1,0 +1,521 @@
+/* ==========================================================================
+   Вход и регистрация (components/AuthShell.jsx).
+
+   Сцена — тёмная плита на всю ширину контента: слева форма, справа
+   медленно сливаются капли (canvas, AuthScene.jsx). На телефоне сцена
+   во всю ширину экрана, капли сверху, форма внизу на затемнении.
+
+   Сцена тёмная в любой теме, поэтому цвета внутри неё — свои переменные
+   --a-*, а не общие --text/--surface, которые в светлой теме светлеют.
+   Киберпанк переопределяет те же переменные ниже.
+   ========================================================================== */
+
+.auth {
+  --a-bg: #0b0a09;
+  --a-ink: #f3f3f1;
+  --a-muted: #a3a09a;
+  --a-faint: #8c8983;
+  --a-accent: #cdb891;
+  --a-accent-hi: #e3d5b8;
+  --a-line: rgba(255, 255, 255, 0.14);
+  --a-error: #d98a83;
+  --a-error-line: #b9615b;
+  --a-glow: radial-gradient(60% 50% at 12% 0%, rgba(205, 184, 145, 0.1), transparent 70%);
+  --a-scrim: rgba(11, 10, 9, 0.92);
+  --a-scrim-soft: rgba(11, 10, 9, 0.76);
+  --a-title-font: var(--font-display);
+  --a-label-font: var(--font-display);
+  --a-mono: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+
+  /* Общие токены, на которые смотрят кнопки и фокус внутри сцены. */
+  --text: var(--a-ink);
+  --text-muted: var(--a-muted);
+  --text-faint: var(--a-faint);
+  --gold-bright: var(--a-accent-hi);
+
+  position: relative;
+  display: flex;
+  min-height: clamp(620px, calc(100vh - 220px), 800px);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(205, 184, 145, 0.16);
+  border-radius: var(--radius-lg);
+  background: var(--a-glow), var(--a-bg);
+  color: var(--a-ink);
+  box-shadow: 0 50px 110px -40px rgba(0, 0, 0, 0.85);
+}
+
+/* Вторичная кнопка на тёмной сцене — тёмная и в светлой теме. */
+:root:not([data-theme='cyber']) .auth {
+  --btn-secondary-base: #18191c;
+  --btn-secondary-sweep: #23231f;
+  --btn-secondary-rim: rgba(255, 255, 255, 0.2);
+  --btn-secondary-plate: rgba(0, 0, 0, 0.6);
+  --btn-secondary-fg: #f3f3f1;
+  --btn-secondary-fg-hover: #e3d5b8;
+  --btn-focus: #e3d5b8;
+}
+
+.auth__scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Затемнение под формой: капли видны за ней, но не спорят с текстом. */
+.auth__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--a-scrim) 0%, var(--a-scrim-soft) 38%, transparent 62%);
+}
+
+.auth__panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.35rem;
+  width: min(440px, 46%);
+  margin-left: 7%;
+  padding-block: 2.5rem;
+}
+
+.auth__lockup {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--a-accent);
+}
+
+.auth__lockup svg {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+
+.auth__kicker {
+  margin: 0 0 0.4rem;
+  font-family: var(--a-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--a-faint);
+}
+
+.content .auth__title {
+  margin: 0;
+  font-family: var(--a-title-font);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--a-ink);
+}
+
+.auth__subtitle {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--a-muted);
+}
+
+.auth__tabs {
+  display: flex;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--a-line);
+}
+
+.auth__tab {
+  position: relative;
+  padding: 0.2rem 0 0.6rem;
+  font-family: var(--a-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--a-faint);
+  text-decoration: none;
+}
+
+.auth__tab:hover {
+  color: var(--a-accent-hi);
+}
+
+.auth__tab[aria-current='page'] {
+  color: var(--a-ink);
+}
+
+.auth__tab[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--a-accent);
+}
+
+.auth form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+/* ---------- Поле-линия ---------- */
+
+.auth-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.auth-field__label {
+  font-family: var(--a-label-font);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--a-faint);
+  transition: color 0.25s var(--ease);
+}
+
+.auth .auth-field input {
+  width: 100%;
+  padding: 0.6rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--a-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--a-ink);
+  font: 500 1rem var(--font-body);
+  caret-color: var(--a-accent);
+}
+
+.auth .auth-field--password input {
+  padding-right: 5.5rem;
+}
+
+.auth .auth-field input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* Автозаполнение не должно красить поле в белое на тёмной сцене. */
+.auth .auth-field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--a-ink);
+  -webkit-box-shadow: 0 0 0 100px var(--a-bg) inset;
+}
+
+/* Линия фокуса: заполняется акцентом слева направо. Рамку фокуса у самого
+   поля заменяет она (толщина 2px, контраст акцента к фону выше 9:1). */
+.auth-field::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--a-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.auth-field:focus-within::after {
+  transform: scaleX(1);
+}
+
+.auth-field:focus-within .auth-field__label {
+  color: var(--a-accent-hi);
+}
+
+.auth .auth-field input:focus,
+.auth .auth-field input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.auth-field__toggle {
+  position: absolute;
+  right: 0;
+  bottom: 0.45rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  font-family: var(--a-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--a-faint);
+  cursor: pointer;
+}
+
+.auth-field__toggle:hover {
+  color: var(--a-accent-hi);
+}
+
+/* ---------- Согласие, разделитель, ссылки, ошибки ---------- */
+
+.auth .consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: var(--a-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.auth .consent input {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--a-accent);
+  cursor: pointer;
+}
+
+.auth .button {
+  margin: 0;
+}
+
+.auth .auth__submit {
+  margin-top: 0.35rem;
+}
+
+.auth__or {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0;
+  font-family: var(--a-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--a-faint);
+}
+
+.auth__or::before,
+.auth__or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--a-line);
+}
+
+.auth__links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+}
+
+.auth__links--end {
+  justify-content: flex-end;
+}
+
+.auth__link {
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  font-family: var(--a-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--a-faint);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.auth__link:hover {
+  color: var(--a-accent-hi);
+}
+
+.auth__reset {
+  padding-top: 0.2rem;
+}
+
+.auth__note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--a-accent-hi);
+}
+
+.auth__error {
+  margin: 0;
+  padding-left: 0.65rem;
+  border-left: 2px solid var(--a-error-line);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--a-error);
+}
+
+.auth__motto {
+  position: absolute;
+  right: 4%;
+  bottom: 4%;
+  margin: 0;
+  text-align: right;
+  font-family: var(--a-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--a-faint);
+  pointer-events: none;
+}
+
+.auth__motto i {
+  display: block;
+  margin-bottom: 0.25rem;
+  font: italic 400 1.05rem Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--a-accent);
+}
+
+/* ---------- Телефон ---------- */
+
+@media (max-width: 640px) {
+  .auth {
+    /* Во всю ширину экрана: отменяем поля .content. */
+    margin: -2rem -1rem 0;
+    min-height: calc(100vh - 64px);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .auth__panel {
+    width: 100%;
+    margin: 0;
+    padding: 9.5rem max(1.25rem, env(safe-area-inset-left, 0px)) 2rem;
+    justify-content: flex-end;
+    gap: 1.1rem;
+  }
+
+  .auth__scrim {
+    background: linear-gradient(180deg, transparent 0%, var(--a-scrim-soft) 24%, var(--a-scrim) 42%);
+  }
+
+  .content .auth__title {
+    font-size: 2.6rem;
+  }
+
+  .auth__motto {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-field::after,
+  .auth-field__label {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Киберпанк: янтарный неон, сетка, скан-линии, пиксельные капли.
+   Глитч заголовка ставит CyberGlitch (он находит .content h1 сам).
+   ========================================================================== */
+
+:root[data-theme='cyber'] .auth {
+  --a-bg: #050505;
+  --a-ink: #f4ead6;
+  --a-muted: #b8aa8c;
+  --a-faint: #958a72;
+  --a-accent: #ffb627;
+  --a-accent-hi: #ffe08a;
+  --a-line: rgba(255, 182, 39, 0.24);
+  --a-error: #ff8f7d;
+  --a-error-line: #ff6b57;
+  --a-glow:
+    linear-gradient(rgba(255, 182, 39, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(255, 182, 39, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(60% 50% at 10% 0%, rgba(255, 182, 39, 0.1), transparent 70%);
+  --a-scrim: rgba(5, 5, 5, 0.94);
+  --a-scrim-soft: rgba(5, 5, 5, 0.8);
+  --a-title-font: var(--font-display);
+  --a-label-font: var(--a-mono);
+
+  border-color: rgba(255, 182, 39, 0.3);
+  border-radius: 0;
+}
+
+:root[data-theme='cyber'] .auth__scene {
+  image-rendering: pixelated;
+}
+
+:root[data-theme='cyber'] .auth::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
+}
+
+:root[data-theme='cyber'] .auth__lockup {
+  filter: drop-shadow(0 0 6px rgba(255, 182, 39, 0.5));
+}
+
+:root[data-theme='cyber'] .auth__kicker {
+  color: var(--a-accent);
+}
+
+:root[data-theme='cyber'] .auth__kicker::before {
+  content: '> ';
+}
+
+:root[data-theme='cyber'] .content .auth__title {
+  letter-spacing: 0.01em;
+  color: var(--a-accent-hi);
+  text-shadow: 0 0 8px rgba(255, 182, 39, 0.5), 0 0 24px rgba(255, 182, 39, 0.2);
+}
+
+:root[data-theme='cyber'] .auth__tab[aria-current='page'] {
+  color: var(--a-accent-hi);
+}
+
+:root[data-theme='cyber'] .auth__tab[aria-current='page']::before {
+  content: '[ ';
+  color: var(--a-accent);
+}
+
+:root[data-theme='cyber'] .auth__tab[aria-current='page'] span::after {
+  content: ' ]';
+  color: var(--a-accent);
+}
+
+:root[data-theme='cyber'] .auth__tab[aria-current='page']::after,
+:root[data-theme='cyber'] .auth-field::after {
+  box-shadow: 0 0 10px rgba(255, 182, 39, 0.7);
+}
+
+:root[data-theme='cyber'] .auth .auth-field input {
+  background-color: transparent;
+  font-family: var(--a-mono);
+  font-size: 0.95rem;
+}
+
+:root[data-theme='cyber'] .auth__motto i {
+  font-family: var(--a-mono);
+  font-style: normal;
+  font-size: 0.8rem;
+}
+
+:root[data-theme='cyber'] .auth__error {
+  font-family: var(--a-mono);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 640px) {
+  :root[data-theme='cyber'] .auth__scrim {
+    background: linear-gradient(180deg, transparent 0%, var(--a-scrim-soft) 24%, var(--a-scrim) 42%);
+  }
+}

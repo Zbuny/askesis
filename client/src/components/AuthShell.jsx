@@ -13,7 +13,6 @@ export default function AuthShell({ mode, kicker, title, subtitle, motto, cameFr
   const state = cameFrom ? { from: cameFrom } : undefined
   return (
     <section className="auth">
-      <div className="auth__veins" aria-hidden="true" />
       <AuthScene />
       <div className="auth__scrim" aria-hidden="true" />
 
